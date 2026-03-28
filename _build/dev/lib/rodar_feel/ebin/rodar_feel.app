@@ -1,1 +1,0 @@
-{application,rodar_feel,[{modules,['Elixir.RodarFeel','Elixir.RodarFeel.Duration','Elixir.RodarFeel.Evaluator','Elixir.RodarFeel.Functions','Elixir.RodarFeel.Parser']},{optional_applications,[]},{applications,[kernel,stdlib,elixir,logger,nimble_parsec,tz]},{description,"FEEL (Friendly Enough Expression Language) evaluator for BPMN 2.0"},{registered,[]},{vsn,"0.2.1"}]}.
