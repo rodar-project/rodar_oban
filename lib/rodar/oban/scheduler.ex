@@ -15,6 +15,7 @@ defmodule Rodar.Oban.Scheduler do
   @behaviour Rodar.Event.Timer.Scheduler
 
   @impl true
+  @spec schedule(pid(), term(), non_neg_integer()) :: integer()
   def schedule(pid, message, delay_ms) do
     process_id = pid_to_process_id(pid)
     encoded = encode_message(message)
@@ -29,6 +30,7 @@ defmodule Rodar.Oban.Scheduler do
   end
 
   @impl true
+  @spec cancel(integer() | term()) :: :ok
   def cancel(job_id) when is_integer(job_id) do
     Oban.cancel_job(job_id)
     :ok

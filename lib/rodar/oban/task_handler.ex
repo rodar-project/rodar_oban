@@ -7,8 +7,18 @@ defmodule Rodar.Oban.TaskHandler do
   BPMN process waits for the job to complete (via a completion signal) rather
   than blocking the execution engine.
 
-  Configure a specific task handler via the `oban:handler` BPMN attribute.
-  The attribute value must be a module that implements `Rodar.TaskHandler`.
+  The actual handler module is resolved from the element's `:oban_handler`
+  attribute. This must be set explicitly — there is no default fallback.
+
+  ## Example
+
+  Register this handler for a specific task ID in the TaskRegistry, then
+  set the `:oban_handler` attribute to the module that performs the real work:
+
+      Rodar.TaskRegistry.register("Task_SendEmail", Rodar.Oban.TaskHandler)
+
+  The BPMN element must include an `:oban_handler` attribute pointing to the
+  module that implements the actual task logic (as a `Rodar.TaskHandler`).
   """
 
   @behaviour Rodar.TaskHandler
@@ -32,13 +42,14 @@ defmodule Rodar.Oban.TaskHandler do
   end
 
   defp get_handler(element) do
-    # Elements are typically tuples: {type, attrs, children}
     case element do
-      {_type, %{extensionElements: ext}, _} when is_map(ext) ->
-        Map.get(ext, :"oban:handler", Rodar.TaskHandler.Default)
+      {_type, %{oban_handler: handler}} when not is_nil(handler) ->
+        handler
 
       _ ->
-        Rodar.TaskHandler.Default
+        raise ArgumentError,
+              "Rodar.Oban.TaskHandler requires an :oban_handler attribute on the BPMN element. " <>
+                "Set it via handler_map or element attrs to the module that performs the actual work."
     end
   end
 
